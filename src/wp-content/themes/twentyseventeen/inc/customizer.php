@@ -236,14 +236,36 @@ function twentyseventeen_is_view_with_layout_option() {
  * Bind JS handlers to instantly live-preview changes.
  */
 function twentyseventeen_customize_preview_js() {
-	wp_enqueue_script( 'twentyseventeen-customize-preview', get_theme_file_uri( '/assets/js/customize-preview.js' ), array( 'customize-preview' ), '1.0', true );
+	if ( ! is_customize_preview() ) {
+		return;
+	}
+
+	wp_enqueue_script( 'twentyseventeen-customize-preview', get_theme_file_uri( '/assets/js/customize-preview.js' ), array( 'customize-preview', 'customize-selective-refresh', 'jquery-scrollto' ), '1.1', true );
+	wp_localize_script(
+		'twentyseventeen-customize-preview',
+		'twentyseventeenCustomizerPreview',
+		array(
+			'controlsUrl' => admin_url( 'customize.php' ),
+			'context'     => array(
+				'frontPage' => twentyseventeen_is_static_front_page(),
+				'layout'    => twentyseventeen_is_view_with_layout_option(),
+			),
+		)
+	);
 }
-add_action( 'customize_preview_init', 'twentyseventeen_customize_preview_js' );
+add_action( 'wp_enqueue_scripts', 'twentyseventeen_customize_preview_js' );
 
 /**
  * Load dynamic logic for the customizer controls area.
  */
 function twentyseventeen_panels_js() {
-	wp_enqueue_script( 'twentyseventeen-customize-controls', get_theme_file_uri( '/assets/js/customize-controls.js' ), array(), '1.0', true );
+	global $wp_customize;
+
+	wp_enqueue_script( 'twentyseventeen-customize-controls', get_theme_file_uri( '/assets/js/customize-controls.js' ), array( 'customize-controls' ), '1.1', true );
+	wp_localize_script(
+		'twentyseventeen-customize-controls',
+		'twentyseventeenCustomizerControls',
+		array( 'previewUrls' => array_values( $wp_customize->get_allowed_urls() ) )
+	);
 }
 add_action( 'customize_controls_enqueue_scripts', 'twentyseventeen_panels_js' );

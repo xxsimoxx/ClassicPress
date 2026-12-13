@@ -3164,6 +3164,11 @@ li.wp-playlist-item .wp-playlist-item-length {
 	border: 0;
 }
 
+/* Keep empty sections hidden until their controls are opened in the Customizer. */
+.twentyseventeen-front-page.twentyseventeen-customizer:not(.highlight-front-sections) #primary article.panel-placeholder {
+	display: none;
+}
+
 /* Add some space around the visual edit shortcut buttons. */
 .twentyseventeen-panel > .customize-partial-edit-shortcut > button {
 	top: 30px;
